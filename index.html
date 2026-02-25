@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+
+      .con {
+        background: white;
+        width: 350px;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #444;
+      }
+
+      .block {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      #taskInput {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+        transition: 0.3s;
+      }
+
+      #taskInput:focus {
+        border-color: #667eea;
+      }
+
+      .block input[type="button"] {
+        padding: 10px 15px;
+        border: none;
+        background: #667eea;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .block input[type="button"]:hover {
+        background: #5563c1;
+      }
+
+      .task div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f4f4f4;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        animation: fadeIn 0.3s ease-in-out;
+      }
+
+      .task button {
+        background: #ff5c5c;
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .task button:hover {
+        background: #e04848;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-5px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="con">
+      <h1>My Todo List</h1>
+
+      <div class="block">
+        <input type="text" id="taskInput" placeholder="Enter a task..." />
+        <input onclick="ts.add()" value="Add" type="button" />
+      </div>
+
+      <div class="task"></div>
+    </div>
+
+    <script>
+      class Task {
+        constructor(id, value) {
+          this.id = id;
+          this.value = value;
+        }
+      }
+
+      class Tasks {
+        constructor() {
+          this.container = document.querySelector(".task");
+          this.load();
+        }
+
+        add() {
+          const input = document.getElementById("taskInput");
+          const value = input.value.trim();
+          if (!value) return;
+
+          const id = Date.now().toString();
+          const t = new Task(id, value);
+          this.store[id] = t;
+
+          this.renderTask(t);
+          input.value = "";
+          this.save();
+        }
+
+        renderTask(task) {
+          const elem = document.createElement("div");
+          elem.setAttribute("data-id", task.id);
+
+          const span = document.createElement("span");
+          span.innerText = task.value;
+
+          const rem = document.createElement("button");
+          rem.innerText = "Remove";
+          rem.onclick = () => this.remove(task.id);
+
+          elem.appendChild(span);
+          elem.appendChild(rem);
+          this.container.appendChild(elem);
+        }
+
+        remove(taskId) {
+          delete this.store[taskId];
+
+          const element = document.querySelector(`[data-id="${taskId}"]`);
+          if (element) element.remove();
+
+          this.save();
+        }
+
+        save() {
+          localStorage.setItem("tasks_data", JSON.stringify(this.store));
+        }
+
+        load() {
+          const data = localStorage.getItem("tasks_data");
+          this.store = data ? JSON.parse(data) : {};
+
+          Object.values(this.store).forEach((task) => {
+            this.renderTask(task);
+          });
+        }
+      }
+
+      const ts = new Tasks();
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          ts.add();
+        }
+      });
+    </script>
+  </body>
+</html>
